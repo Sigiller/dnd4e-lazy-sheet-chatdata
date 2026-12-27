@@ -4,11 +4,16 @@ Foundry VTT **14** module for **dnd4e** 0.9.x: faster first actor-sheet open by 
 
 Repository: https://github.com/Sigiller/dnd4e-lazy-sheet-chatdata
 
+## Chat guard: saving throws without the actor copy
+
+dnd4e 0.9.2–0.9.3 passes the Save dialog's own options to `rollSave`, so every saving throw rolled through the dialog stores the whole actor (350–550 KB) in `rolls[].options` of its chat message ([dnd4eBeta#481](https://github.com/EndlesNights/dnd4eBeta/issues/481)). `lib/chat-roll-sheet-options-guard.js` removes those keys on `preCreateChatMessage`, before the message is stored; the formula, the dice and the total stay as they were. It logs one console warning per cleaned message. World setting **Chat: keep sheet options out of stored rolls** (on by default). It does not touch messages that already exist. Remove the guard once the system is fixed.
+
 ## Development
 
 - Install the module under `Data/modules/dnd4e-lazy-sheet-chatdata` (or symlink this repo there).
 - Sheet diagnostics (`sheetPerf*`, `lib/sheet-perf-probe.js`) ship **inside** this module — disable the old standalone **sheet-perf-probe** module in the world if you still have it.
 - The probe's **render instrumentation is off by default** (it marks/measures every sheet render and adds a libWrapper frame around `_renderHTML`). The on-demand APIs work regardless; turn the hooks on for a measurement run with the `[dev] Sheet perf probe: timing hooks` client setting, or `sheetPerfEnableTimingHooks(true)` in the console.
+- `npm test` runs the unit tests of the pure helpers (`tools/test-roll-sheet-options.mjs`, `node --test`); `npm run check` runs `verify` and `test`.
 - `npm run verify` runs two static checks: `tools/verify-integration-points.mjs` (dnd4e symbols this module patches still exist) and `tools/verify-module-loads.mjs` (imports the real module graph against a Foundry stub and asserts every libWrapper target registers and every hot-path settings key is declared).
 
 ### Test configuration

@@ -139,8 +139,11 @@ for (const method of expectPatched) {
 		problems.push(`no libWrapper registration ending in .${method}`);
 	}
 }
-for (const hook of ["renderActorSheetV2", "closeApplicationV2"]) {
+for (const hook of ["renderActorSheetV2", "closeApplicationV2", "preCreateChatMessage"]) {
 	if (!onHooks[hook]?.length) problems.push(`no listener on ${hook}`);
+}
+if (settingDefs.get("dnd4e-lazy-sheet-chatdata.stripSheetOptionsFromRolls")?.default !== true) {
+	problems.push("stripSheetOptionsFromRolls must be registered and default to true");
 }
 if (settingDefs.get("dnd4e-lazy-sheet-chatdata.sheetPerfTimingHooks")?.default !== false) {
 	problems.push("sheetPerfTimingHooks must default to false (it instruments every render)");

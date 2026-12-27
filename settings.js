@@ -59,6 +59,15 @@ export function registerModuleSettings() {
 		default: true
 	});
 
+	game.settings.register(MODULE_ID, "stripSheetOptionsFromRolls", {
+		name: "Chat: keep sheet options out of stored rolls",
+		hint: "dnd4e 0.9.2–0.9.3 saving throws rolled through the Save dialog store a full copy of the actor (350–550 KB) in the chat message. Removes that copy before the message is created; the roll itself is unchanged. See lib/chat-roll-sheet-options-guard.js.",
+		scope: "world",
+		config: true,
+		type: Boolean,
+		default: true
+	});
+
 	game.settings.register(MODULE_ID, "enrichHtmlSessionCache", {
 		name: "enrichHTML session cache",
 		hint: "Short LRU keyed by input hash + actor + secrets, for enrich calls that carry no rollData. See lib/enrich-html-session-cache.js.",
