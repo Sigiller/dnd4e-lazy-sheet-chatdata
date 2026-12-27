@@ -1,4 +1,17 @@
 import { MODULE_ID } from "./constants.js";
+import {
+	MENU_ARCHIVE,
+	SETTING_AUTO,
+	SETTING_FEATURE,
+	SETTING_INDEX,
+	SETTING_KEEP_RECENT,
+	SETTING_MIN_AGE,
+	SETTING_PENDING,
+	notifyArchiveSettingsChanged
+} from "./lib/chat-archive/archive-settings.js";
+import { emptyIndex } from "./lib/chat-archive/chunks.js";
+import { DEFAULT_POLICY } from "./lib/chat-archive/policy.js";
+import { getChatArchiveSettingsApp } from "./lib/chat-archive/register.js";
 
 /**
  * World-scoped flags (GM toggles). Each patch file checks `enabled` and its own key.
@@ -75,5 +88,63 @@ export function registerModuleSettings() {
 		config: true,
 		type: Boolean,
 		default: true
+	});
+
+	registerChatArchiveSettings();
+}
+
+/** Chat archive (lib/chat-archive/): one switch, a GM window, and the data the window edits. */
+function registerChatArchiveSettings() {
+	game.settings.register(MODULE_ID, SETTING_FEATURE, {
+		name: "Chat: load old messages from an archive",
+		hint: "Old public chat messages are kept in files of the world instead of its database, so they are not sent to every player when the world loads; the chat log loads them back when it is scrolled to the top. Nothing is archived until a GM runs it from the window below. While this is off, archived messages are not shown. See lib/chat-archive/register.js.",
+		scope: "world",
+		config: true,
+		type: Boolean,
+		default: true,
+		onChange: notifyArchiveSettingsChanged
+	});
+
+	game.settings.registerMenu(MODULE_ID, MENU_ARCHIVE, {
+		name: "Chat archive",
+		label: "Open the chat archive",
+		hint: "See how much of the chat is in the world and in the archive, choose what stays in the world, and move older messages into the archive.",
+		icon: "fa-solid fa-box-archive",
+		type: getChatArchiveSettingsApp(),
+		restricted: true
+	});
+
+	// The list of archive files, and the files of a run that has not finished.
+	for (const key of [SETTING_INDEX, SETTING_PENDING]) {
+		game.settings.register(MODULE_ID, key, {
+			scope: "world",
+			config: false,
+			type: Object,
+			default: emptyIndex(),
+			onChange: notifyArchiveSettingsChanged
+		});
+	}
+
+	// Edited in the chat archive window.
+	game.settings.register(MODULE_ID, SETTING_KEEP_RECENT, {
+		scope: "world",
+		config: false,
+		type: Number,
+		default: DEFAULT_POLICY.keepRecent,
+		onChange: notifyArchiveSettingsChanged
+	});
+	game.settings.register(MODULE_ID, SETTING_MIN_AGE, {
+		scope: "world",
+		config: false,
+		type: Number,
+		default: DEFAULT_POLICY.minAgeHours,
+		onChange: notifyArchiveSettingsChanged
+	});
+	game.settings.register(MODULE_ID, SETTING_AUTO, {
+		scope: "world",
+		config: false,
+		type: Boolean,
+		default: false,
+		onChange: notifyArchiveSettingsChanged
 	});
 }

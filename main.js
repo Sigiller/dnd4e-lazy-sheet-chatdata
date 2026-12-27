@@ -16,6 +16,7 @@ import { registerSheetRenderToken } from "./lib/sheet-render-token.js";
 import { registerSheetPerfProbeInit, registerSheetPerfProbeReady } from "./lib/sheet-perf-probe.js";
 import { registerItemChatPrepHooks } from "./lib/item-chat-prep-hooks.js";
 import { registerChatRollSheetOptionsGuard } from "./lib/chat-roll-sheet-options-guard.js";
+import { registerChatArchive } from "./lib/chat-archive/register.js";
 
 /** @type {typeof import("/systems/dnd4e/module/applications/sheets/actor-sheet.mjs").default | null} */
 let ActorSheet4eClass = null;
@@ -34,7 +35,11 @@ Hooks.once("init", () => {
 	registerModuleSettings();
 	registerSheetPerfProbeInit();
 	// Plain hook, no libWrapper: must not wait for libWrapper.Ready.
-	if (game.system?.id === "dnd4e") registerChatRollSheetOptionsGuard();
+	if (game.system?.id !== "dnd4e") return;
+	registerChatRollSheetOptionsGuard();
+	// On init, not libWrapper.Ready: it reads settings, and it must be in place before the chat
+	// log renders for the first time.
+	registerChatArchive();
 });
 
 Hooks.once("ready", () => {

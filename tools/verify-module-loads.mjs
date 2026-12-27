@@ -27,6 +27,7 @@ globalThis.Hooks = {
 };
 
 const settingDefs = new Map();
+const settingMenus = new Map();
 const settingReads = new Set();
 globalThis.game = {
 	// Flipped to true just before the `ready` hooks run, mirroring Foundry.
@@ -36,8 +37,10 @@ globalThis.game = {
 	world: { id: "verify" },
 	modules: [],
 	actors: [],
+	users: { activeGM: null },
 	settings: {
 		register: (mod, key, def) => settingDefs.set(`${mod}.${key}`, def),
+		registerMenu: (mod, key, def) => settingMenus.set(`${mod}.${key}`, def),
 		get: (mod, key) => {
 			const id = `${mod}.${key}`;
 			settingReads.add(id);
@@ -59,6 +62,9 @@ class ActorSheet4e extends ActorSheetV2 {
 		return { items: [] };
 	}
 }
+class ChatLog extends ApplicationV2 {
+	async renderBatch() {}
+}
 class Item4e {
 	async getChatData() {
 		return {};
@@ -79,6 +85,7 @@ globalThis.foundry = {
 	applications: {
 		api: { ApplicationV2 },
 		sheets: { ActorSheetV2 },
+		sidebar: { tabs: { ChatLog } },
 		apps: {},
 		ux: { TextEditor: { implementation: { async enrichHTML(html) { return html; } } } }
 	},
@@ -132,18 +139,34 @@ const expectPatched = [
 	"toChat",
 	"enrichHTML",
 	"changeTab",
-	"_prepareContext"
+	"_prepareContext",
+	"renderBatch"
 ];
 for (const method of expectPatched) {
 	if (!registeredTargets.some((t) => t.endsWith(`.${method}`))) {
 		problems.push(`no libWrapper registration ending in .${method}`);
 	}
 }
-for (const hook of ["renderActorSheetV2", "closeApplicationV2", "preCreateChatMessage"]) {
+for (const hook of [
+	"renderActorSheetV2",
+	"closeApplicationV2",
+	"preCreateChatMessage",
+	"renderChatLog",
+	"renderChatMessageHTML"
+]) {
 	if (!onHooks[hook]?.length) problems.push(`no listener on ${hook}`);
 }
 if (settingDefs.get("dnd4e-lazy-sheet-chatdata.stripSheetOptionsFromRolls")?.default !== true) {
 	problems.push("stripSheetOptionsFromRolls must be registered and default to true");
+}
+if (settingDefs.get("dnd4e-lazy-sheet-chatdata.chatArchive")?.default !== true) {
+	problems.push("chatArchive must be registered and default to true");
+}
+if (settingDefs.get("dnd4e-lazy-sheet-chatdata.chatArchiveAuto")?.default !== false) {
+	problems.push("chatArchiveAuto must default to false (archiving deletes messages from the world)");
+}
+if (!(settingMenus.get("dnd4e-lazy-sheet-chatdata.chatArchiveMenu")?.type?.prototype instanceof ApplicationV2)) {
+	problems.push("chatArchiveMenu must be registered with an ApplicationV2 window");
 }
 if (settingDefs.get("dnd4e-lazy-sheet-chatdata.sheetPerfTimingHooks")?.default !== false) {
 	problems.push("sheetPerfTimingHooks must default to false (it instruments every render)");

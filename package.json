@@ -1,12 +1,12 @@
 {
 	"name": "dnd4e-lazy-sheet-chatdata",
-	"version": "0.14.0",
+	"version": "0.15.0",
 	"private": true,
 	"type": "module",
 	"description": "Mirrors the semver from module.json for tooling/diffs; Foundry loads module.json only.",
 	"scripts": {
 		"verify": "node tools/verify-integration-points.mjs && node tools/verify-module-loads.mjs",
-		"test": "node --test tools/test-roll-sheet-options.mjs",
+		"test": "node --test tools/test-*.mjs",
 		"check": "npm run verify && npm test",
 		"prepare": "husky",
 		"verify-tag-version": "bash scripts/verify-tag-version.sh"
